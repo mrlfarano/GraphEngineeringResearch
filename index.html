@@ -1,0 +1,1221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An evidence-led field guide to graph engineering for production web and mobile applications.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2320201d'/%3E%3Ccircle cx='18' cy='20' r='6' fill='%23e7b07f'/%3E%3Ccircle cx='46' cy='18' r='6' fill='%23f9f4e9'/%3E%3Ccircle cx='34' cy='46' r='6' fill='%23ad5b24'/%3E%3Cpath d='M23 20l17-2M21 25l10 16M43 23l-7 17' stroke='%23f9f4e9' stroke-width='4'/%3E%3C/svg%3E">
+  <title>Graph Engineering Field Guide — 2026</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f4f0e7;
+      --paper-raised: #fffdf8;
+      --paper-deep: #e9e2d4;
+      --ink: #20201d;
+      --ink-soft: #4f4d46;
+      --ink-faint: #726e63;
+      --line: #d3cabc;
+      --line-strong: #a89c89;
+      --accent: #ad5b24;
+      --accent-dark: #7a3c16;
+      --accent-soft: #f2dcc8;
+      --good: #285d4b;
+      --good-soft: #dcebe4;
+      --warn: #7d571b;
+      --warn-soft: #f5e7bc;
+      --danger: #8b3530;
+      --danger-soft: #f2d8d4;
+      --blue: #2d566f;
+      --blue-soft: #dbe8ed;
+      --shadow: 0 16px 46px rgba(62, 49, 32, 0.08);
+      --radius-sm: 0.35rem;
+      --radius: 0.75rem;
+      --radius-lg: 1.15rem;
+      --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+    body {
+      margin: 0;
+      background:
+        linear-gradient(rgba(78, 64, 43, 0.025) 1px, transparent 1px),
+        var(--paper);
+      background-size: 100% 2rem;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1rem;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+    a { color: var(--accent-dark); text-underline-offset: 0.2em; }
+    a:hover { color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    button, input, select { font: inherit; }
+    button { min-height: 2.75rem; }
+    img, svg { max-width: 100%; }
+
+    .skip-link {
+      position: fixed;
+      left: 1rem;
+      top: 1rem;
+      z-index: 100;
+      transform: translateY(-160%);
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius-sm);
+      background: var(--ink);
+      color: white;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .cover {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line-strong);
+      background: var(--ink);
+      color: #f9f4e9;
+    }
+    .cover::after {
+      content: "";
+      position: absolute;
+      inset: auto -6rem -8rem auto;
+      width: 25rem;
+      height: 25rem;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50%;
+      box-shadow: 0 0 0 3rem rgba(255,255,255,0.035), 0 0 0 7rem rgba(255,255,255,0.02);
+      pointer-events: none;
+    }
+    .cover-inner {
+      width: min(78rem, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: clamp(3rem, 8vw, 7.5rem) 0 clamp(3rem, 6vw, 5.25rem);
+      position: relative;
+      z-index: 1;
+    }
+    .eyebrow {
+      margin: 0 0 1.2rem;
+      color: #e7b07f;
+      font: 700 0.76rem/1.2 var(--mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 { text-wrap: balance; }
+    h1 {
+      max-width: 13ch;
+      margin: 0;
+      font: 500 clamp(3rem, 8vw, 6.8rem)/0.94 var(--serif);
+      letter-spacing: -0.045em;
+    }
+    .cover .lede {
+      max-width: 48rem;
+      margin: 2rem 0 0;
+      color: #dcd5ca;
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+    }
+    .cover-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem 1.4rem;
+      margin-top: 2rem;
+      color: #bdb5a8;
+      font: 600 0.8rem/1.4 var(--mono);
+    }
+    .cover-answer {
+      display: grid;
+      grid-template-columns: 2.2rem 1fr;
+      gap: 0.9rem;
+      max-width: 52rem;
+      margin-top: 2.5rem;
+      padding: 1.15rem 1.25rem;
+      border: 1px solid rgba(231, 176, 127, 0.45);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.055);
+    }
+    .cover-answer .mark { color: #e7b07f; font: 700 1.3rem var(--serif); }
+    .cover-answer p { margin: 0; }
+
+    .mobile-tools {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid var(--line);
+      background: rgba(244, 240, 231, 0.96);
+      backdrop-filter: blur(12px);
+    }
+    .mobile-tools label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
+    .mobile-tools select { width: 100%; min-height: 2.75rem; margin-top: 0.25rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: white; padding: 0.45rem 0.65rem; }
+
+    .page-shell {
+      display: grid;
+      grid-template-columns: 15.5rem minmax(0, 1fr);
+      gap: clamp(2rem, 5vw, 5.5rem);
+      width: min(78rem, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2.5rem 0 5rem;
+    }
+    .toc {
+      position: sticky;
+      top: 1.25rem;
+      align-self: start;
+      max-height: calc(100vh - 2.5rem);
+      overflow: auto;
+      padding: 0.5rem 0.75rem 1rem 0;
+    }
+    .toc-title { margin: 0 0 0.85rem; color: var(--ink-faint); font: 800 0.72rem/1.2 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+    .search-wrap { position: relative; margin-bottom: 1rem; }
+    .search-wrap input {
+      width: 100%;
+      min-height: 2.7rem;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.62);
+      color: var(--ink);
+    }
+    .toc ol { list-style: none; margin: 0; padding: 0; }
+    .toc a {
+      display: block;
+      padding: 0.33rem 0.5rem;
+      border-left: 2px solid transparent;
+      color: var(--ink-soft);
+      font-size: 0.82rem;
+      line-height: 1.35;
+      text-decoration: none;
+    }
+    .toc a:hover, .toc a[aria-current="location"] { border-left-color: var(--accent); color: var(--accent-dark); background: var(--accent-soft); }
+    .toc a.is-search-miss { display: none; }
+    .toc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; margin-top: 1rem; }
+    .quiet-button, .copy-button {
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-soft);
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 750;
+    }
+    .quiet-button:hover, .copy-button:hover { background: var(--paper-deep); color: var(--ink); }
+
+    main { min-width: 0; }
+    .chapter {
+      padding: clamp(2.4rem, 5vw, 4.5rem) 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .chapter:first-child { padding-top: 0.75rem; }
+    .chapter:last-child { border-bottom: 0; }
+    .chapter.is-search-miss { display: none; }
+    .chapter-number { display: block; margin-bottom: 0.8rem; color: var(--accent); font: 800 0.72rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+    h2 { margin: 0 0 1.2rem; font: 500 clamp(2rem, 4vw, 3.35rem)/1 var(--serif); letter-spacing: -0.03em; }
+    h3 { margin: 2rem 0 0.55rem; font: 650 1.18rem/1.25 var(--serif); }
+    h4 { margin: 1.25rem 0 0.4rem; font-size: 0.95rem; }
+    p { max-width: 72ch; }
+    .section-lede { max-width: 64ch; margin: 0 0 2rem; color: var(--ink-soft); font-size: 1.08rem; }
+    .small { color: var(--ink-faint); font-size: 0.82rem; }
+    .mono { font-family: var(--mono); }
+    .source-link { white-space: normal; font-size: 0.82rem; font-weight: 700; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 1rem 0; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 1.85rem;
+      padding: 0.2rem 0.55rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: var(--paper-raised);
+      color: var(--ink-soft);
+      font: 750 0.68rem/1.2 var(--mono);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .chip.recommendation { border-color: #c88959; background: var(--accent-soft); color: var(--accent-dark); }
+    .chip.research { border-color: #7393a3; background: var(--blue-soft); color: #214b62; }
+    .chip.signal { border-color: #aa8b4b; background: var(--warn-soft); color: #674615; }
+    .chip.risk { border-color: #b47975; background: var(--danger-soft); color: var(--danger); }
+    .chip.official { border-color: #6f9a89; background: var(--good-soft); color: var(--good); }
+
+    .callout {
+      margin: 1.5rem 0;
+      padding: 1rem 1.15rem;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      background: var(--paper-raised);
+      box-shadow: var(--shadow);
+    }
+    .callout p { margin: 0.25rem 0; }
+    .callout strong:first-child { color: var(--accent-dark); }
+    .callout.warning { border-left-color: var(--danger); background: var(--danger-soft); box-shadow: none; }
+    .callout.good { border-left-color: var(--good); background: var(--good-soft); box-shadow: none; }
+
+    .two-col, .three-col { display: grid; gap: 1rem; margin: 1.5rem 0; }
+    .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three-col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .panel {
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.48);
+    }
+    .panel h3 { margin-top: 0; }
+    .panel p:last-child, .panel ul:last-child { margin-bottom: 0; }
+
+    .ladder { list-style: none; margin: 1.5rem 0; padding: 0; counter-reset: ladder; }
+    .ladder li {
+      display: grid;
+      grid-template-columns: 3rem minmax(0, 1fr);
+      gap: 1rem;
+      padding: 1rem 0;
+      border-top: 1px solid var(--line);
+      counter-increment: ladder;
+    }
+    .ladder li::before {
+      content: counter(ladder, decimal-leading-zero);
+      color: var(--accent);
+      font: 800 0.8rem/1.8 var(--mono);
+    }
+    .ladder strong { display: block; font-family: var(--serif); font-size: 1.08rem; }
+    .ladder p { margin: 0.2rem 0 0; color: var(--ink-soft); }
+
+    .signal-list { display: grid; gap: 0; border-top: 1px solid var(--line); }
+    .signal-item { display: grid; grid-template-columns: 8.4rem minmax(0, 1fr); gap: 1.2rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+    .signal-item .network { color: var(--ink-faint); font: 800 0.72rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+    .signal-item p { margin: 0 0 0.45rem; }
+
+    .architecture-figure { margin: 2rem 0; padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper-raised); box-shadow: var(--shadow); }
+    .architecture-figure figcaption { margin-top: 0.9rem; color: var(--ink-faint); font-size: 0.78rem; }
+    .architecture-svg text { font-family: var(--sans); fill: var(--ink); }
+    .architecture-svg .box { fill: #fffdf8; stroke: #a89c89; stroke-width: 1.4; }
+    .architecture-svg .server { fill: #f2dcc8; stroke: #ad5b24; stroke-width: 1.8; }
+    .architecture-svg .state { fill: #dcebe4; stroke: #285d4b; stroke-width: 1.5; }
+    .architecture-svg .external { fill: #dbe8ed; stroke: #2d566f; stroke-width: 1.4; }
+    .architecture-svg .line { stroke: #726e63; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+
+    .decision-record { display: grid; grid-template-columns: 11rem minmax(0, 1fr); border-top: 1px solid var(--line); }
+    .decision-record dt, .decision-record dd { margin: 0; padding: 0.8rem 0; border-bottom: 1px solid var(--line); }
+    .decision-record dt { color: var(--ink-faint); font: 800 0.72rem/1.5 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; }
+    .decision-record dd { color: var(--ink-soft); }
+
+    .process-list { list-style: none; margin: 1.5rem 0; padding: 0; counter-reset: process; }
+    .process-list li { position: relative; padding: 0 0 1.75rem 4rem; counter-increment: process; }
+    .process-list li::before {
+      content: counter(process);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 2.6rem;
+      height: 2.6rem;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--ink);
+      color: white;
+      font: 800 0.8rem var(--mono);
+    }
+    .process-list li::after { content: ""; position: absolute; left: 1.28rem; top: 2.8rem; bottom: 0.2rem; border-left: 1px solid var(--line-strong); }
+    .process-list li:last-child::after { display: none; }
+    .process-list h3 { margin: 0; }
+    .process-list p { margin: 0.25rem 0; color: var(--ink-soft); }
+
+    .checklist { margin: 1.4rem 0; border-top: 1px solid var(--line); }
+    .check-row { display: grid; grid-template-columns: 2.8rem minmax(0, 1fr); align-items: start; padding: 0.85rem 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .check-row input { width: 1.2rem; height: 1.2rem; margin: 0.2rem 0 0; accent-color: var(--accent); }
+    .check-row strong { display: block; }
+    .check-row span span { display: block; color: var(--ink-faint); font-size: 0.82rem; }
+
+    details { margin: 0.8rem 0; border: 1px solid var(--line); border-radius: var(--radius); background: rgba(255,255,255,0.42); }
+    summary { min-height: 3rem; padding: 0.72rem 1rem; cursor: pointer; font-weight: 750; }
+    details > :not(summary) { margin-left: 1rem; margin-right: 1rem; }
+    details > :last-child { margin-bottom: 1rem; }
+
+    .contract { position: relative; margin: 1rem 0 1.5rem; }
+    .contract .copy-button { position: absolute; right: 0.65rem; top: 0.65rem; z-index: 2; min-height: 2.75rem; padding: 0.35rem 0.65rem; background: #2d2c29; border-color: #5e5a52; color: #f7f1e7; }
+    pre {
+      max-width: 100%;
+      overflow: auto;
+      margin: 0;
+      padding: 1.15rem;
+      border-radius: var(--radius);
+      background: #252522;
+      color: #f5efe4;
+      font: 0.78rem/1.55 var(--mono);
+      tab-size: 2;
+    }
+    code:not(pre code) { padding: 0.1rem 0.28rem; border-radius: 0.25rem; background: var(--paper-deep); font: 0.86em var(--mono); }
+
+    .topology { display: grid; grid-template-columns: 10rem minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+    .topology:last-child { border-bottom: 1px solid var(--line); }
+    .topology-name { font-family: var(--serif); font-size: 1.05rem; font-weight: 700; }
+    .topology code { display: inline-block; margin-top: 0.35rem; color: var(--accent-dark); }
+    .topology p { margin: 0; color: var(--ink-soft); font-size: 0.9rem; }
+
+    .table-wrap { max-width: 100%; margin: 1.5rem 0; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-raised); }
+    table { width: 100%; min-width: 52rem; border-collapse: collapse; font-size: 0.82rem; line-height: 1.45; }
+    th, td { padding: 0.75rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { position: sticky; top: 0; background: var(--paper-deep); color: var(--ink); font: 800 0.69rem/1.3 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: rgba(242,220,200,0.35); }
+    .fit { color: var(--good); font-weight: 750; }
+    .caution { color: var(--danger); font-weight: 750; }
+
+    .blueprint { display: grid; grid-template-columns: repeat(5, minmax(7rem, 1fr)); gap: 0.5rem; margin: 1.5rem 0; overflow-x: auto; padding-bottom: 0.5rem; }
+    .blueprint-step { min-width: 8rem; padding: 0.8rem; border-top: 3px solid var(--accent); background: var(--paper-raised); }
+    .blueprint-step small { display: block; color: var(--ink-faint); font: 700 0.65rem/1.3 var(--mono); text-transform: uppercase; }
+    .blueprint-step strong { display: block; margin-top: 0.3rem; font-family: var(--serif); }
+
+    .source-ledger { list-style: none; margin: 1.5rem 0; padding: 0; }
+    .source-entry { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; padding: 0.9rem 0; border-top: 1px solid var(--line); }
+    .source-entry:last-child { border-bottom: 1px solid var(--line); }
+    .source-type { color: var(--ink-faint); font: 800 0.68rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; }
+    .source-entry p { margin: 0.2rem 0; color: var(--ink-soft); font-size: 0.86rem; }
+    .source-entry a { font-weight: 750; }
+
+    .no-results { display: none; padding: 1rem; border: 1px dashed var(--line-strong); color: var(--ink-soft); }
+    .no-results.is-visible { display: block; }
+    .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+
+    footer { padding: 2rem 0 4rem; border-top: 1px solid var(--line-strong); color: var(--ink-faint); font-size: 0.78rem; }
+
+    @media (max-width: 900px) {
+      .mobile-tools { display: block; }
+      .page-shell { display: block; width: min(100% - 2rem, 48rem); padding-top: 1rem; }
+      .toc { display: none; }
+      .chapter:first-child { padding-top: 1.5rem; }
+    }
+    @media (max-width: 680px) {
+      body { font-size: 0.96rem; }
+      .cover-inner { width: min(100% - 2rem, 48rem); }
+      .cover::after { width: 16rem; height: 16rem; }
+      h1 { font-size: clamp(3rem, 16vw, 4.7rem); }
+      .two-col, .three-col { grid-template-columns: 1fr; }
+      .signal-item, .source-entry { grid-template-columns: 1fr; gap: 0.35rem; }
+      .decision-record { grid-template-columns: 1fr; }
+      .decision-record dt { padding-bottom: 0; border-bottom: 0; }
+      .decision-record dd { padding-top: 0.25rem; }
+      .topology { grid-template-columns: 1fr; gap: 0.35rem; }
+      .process-list li { padding-left: 3.4rem; }
+      .blueprint { grid-template-columns: repeat(5, 9rem); }
+      .architecture-figure { padding: 0.6rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+    }
+    @media print {
+      :root { --paper: white; --paper-raised: white; --ink: black; --ink-soft: #222; --line: #aaa; }
+      body { background: white; font-size: 9.5pt; }
+      .cover { background: white; color: black; border-bottom: 2px solid black; }
+      .cover .lede, .cover-meta { color: #222; }
+      .cover::after, .toc, .mobile-tools, .copy-button, .toc-actions, .search-wrap, .check-row input { display: none !important; }
+      .page-shell { display: block; width: 100%; padding: 0; }
+      .chapter { break-before: page; padding: 1.5rem 0; }
+      .chapter:first-child { break-before: auto; }
+      .panel, .callout, .architecture-figure, details { box-shadow: none; break-inside: avoid; }
+      details > * { display: block !important; }
+      a[href^="http"]::after { content: " (" attr(href) ")"; color: #333; font: 7pt var(--mono); }
+      pre { white-space: pre-wrap; color: black; background: #eee; border: 1px solid #aaa; }
+      table { min-width: 0; font-size: 7.5pt; }
+      .table-wrap { overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to the field guide</a>
+
+  <header class="cover">
+    <div class="cover-inner">
+      <p class="eyebrow">Research handbook · Field edition 01</p>
+      <h1>Graph Engineering</h1>
+      <p class="lede">A practical, evidence-led process for designing agent workflows that can survive real web and mobile applications—not just a polished demo.</p>
+      <div class="cover-meta">
+        <span>RESEARCHED 2026-08-08</span>
+        <span>33+ PRIMARY &amp; PRACTITIONER SOURCES</span>
+        <span>WEB + MOBILE</span>
+        <span>PRINT READY</span>
+      </div>
+      <div class="cover-answer">
+        <span class="mark" aria-hidden="true">↳</span>
+        <p><strong>The short answer:</strong> there is no universal “perfect” graph configuration. The reliable configuration is the smallest explicit workflow that meets your product’s branching, durability, safety, and evaluation requirements—and no more.</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-tools">
+    <label for="mobile-section">Jump to a section</label>
+    <select id="mobile-section">
+      <option value="#answer">The answer</option>
+      <option value="#decision-ladder">Decision ladder</option>
+      <option value="#social-pulse">Social pulse</option>
+      <option value="#architecture">Reference architecture</option>
+      <option value="#golden-path">Golden path</option>
+      <option value="#process">Build process</option>
+      <option value="#contracts">Contracts</option>
+      <option value="#topologies">Topologies</option>
+      <option value="#frameworks">Framework matrix</option>
+      <option value="#mobile-web">Mobile + web</option>
+      <option value="#examples">Worked examples</option>
+      <option value="#validation">Validation</option>
+      <option value="#security">Security</option>
+      <option value="#knowledge-graphs">GraphRAG appendix</option>
+      <option value="#sources">Evidence ledger</option>
+    </select>
+  </div>
+
+  <div class="page-shell">
+    <aside class="toc" aria-label="Table of contents">
+      <p class="toc-title">Field guide</p>
+      <div class="search-wrap">
+        <label class="sr-only" for="guide-search">Search sections</label>
+        <input id="guide-search" type="search" placeholder="Search the guide…" autocomplete="off">
+      </div>
+      <ol>
+        <li><a href="#answer">01 — What it is</a></li>
+        <li><a href="#decision-ladder">02 — Decision ladder</a></li>
+        <li><a href="#social-pulse">03 — Practitioner pulse</a></li>
+        <li><a href="#architecture">04 — Architecture</a></li>
+        <li><a href="#golden-path">05 — Golden path</a></li>
+        <li><a href="#process">06 — Build process</a></li>
+        <li><a href="#contracts">07 — Contracts</a></li>
+        <li><a href="#topologies">08 — Topologies</a></li>
+        <li><a href="#frameworks">09 — Frameworks</a></li>
+        <li><a href="#mobile-web">10 — Mobile + web</a></li>
+        <li><a href="#examples">11 — Examples</a></li>
+        <li><a href="#validation">12 — Validation</a></li>
+        <li><a href="#security">13 — Security</a></li>
+        <li><a href="#knowledge-graphs">14 — GraphRAG</a></li>
+        <li><a href="#sources">15 — Sources</a></li>
+      </ol>
+      <div class="toc-actions">
+        <button class="quiet-button" id="expand-all" type="button">Expand all</button>
+        <button class="quiet-button" id="collapse-all" type="button">Collapse all</button>
+      </div>
+    </aside>
+
+    <main id="main-content">
+      <div id="no-results" class="no-results" role="status">No section matches that search. Try “state,” “skills,” “mobile,” or “evaluation.”</div>
+
+      <section class="chapter" id="answer" aria-labelledby="answer-title">
+        <span class="chapter-number">01 · Definition</span>
+        <h2 id="answer-title">What graph engineering means</h2>
+        <p class="section-lede">Graph engineering is the deliberate design of an executable system whose state transitions are visible, testable, and versioned. The graph—not a long prompt—is the main engineering artifact.</p>
+
+        <div class="chips">
+          <span class="chip research">Research definition</span>
+          <span class="chip recommendation">Working standard</span>
+          <span class="chip">As of 2026-08-08</span>
+        </div>
+
+        <p>A recent preprint proposes four useful tests for prompt graph engineering: explicit structure, separation between graph structure and prompt content, executable semantics, and the graph as a first-class artifact. It is a helpful operational definition, not yet an industry standard. <a class="source-link" href="https://arxiv.org/abs/2607.27578">Read the paper →</a></p>
+
+        <div class="two-col">
+          <article class="panel">
+            <h3>Control-flow graph</h3>
+            <p>Describes <em>what happens next</em>: state, nodes, routes, retries, loops, approvals, subgraphs, and terminal conditions. This is the handbook’s primary subject.</p>
+          </article>
+          <article class="panel">
+            <h3>Data/context graph</h3>
+            <p>Describes <em>what is connected to what</em>: entities, relationships, claims, provenance, communities, and retrieval paths. Knowledge graphs and GraphRAG live here.</p>
+          </article>
+        </div>
+
+        <div class="callout">
+          <strong>Design rule</strong>
+          <p>A loop is already a graph. “Graph engineering” earns its name when the structure is explicit enough to inspect, execute, checkpoint, evaluate, and change independently from the words inside a prompt.</p>
+        </div>
+
+        <h3>Workflow or agent?</h3>
+        <p>Anthropic draws a practical boundary: workflows follow predefined code paths, while agents dynamically direct their own process and tool use. Their guidance is to start with the simplest approach and add agentic complexity only when evaluation shows it helps. <a class="source-link" href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic engineering guide →</a></p>
+
+        <p><strong>Our synthesis:</strong> a production graph can contain both. Deterministic nodes handle policy, validation, persistence, and irreversible actions; model-driven nodes handle interpretation, planning, synthesis, and uncertain routing. The graph owns transitions even when an agent owns a local loop.</p>
+      </section>
+
+      <section class="chapter" id="decision-ladder" aria-labelledby="ladder-title">
+        <span class="chapter-number">02 · Complexity control</span>
+        <h2 id="ladder-title">Do not start with a graph</h2>
+        <p class="section-lede">Promote one level only when the current level fails a measured requirement. This ladder is the closest thing to a “perfect configuration”: complexity proportional to evidence.</p>
+
+        <ol class="ladder">
+          <li><div><strong>Deterministic code</strong><p>Use normal functions and rules when the input space and output logic are known. Stop here if it works.</p></div></li>
+          <li><div><strong>One model call</strong><p>Add a typed model call for classification, extraction, transformation, or generation. Validate the result before use.</p></div></li>
+          <li><div><strong>Augmented single agent</strong><p>Add a bounded tool loop when the model must choose among tools or iteratively gather context. Keep one agent until roles truly diverge.</p></div></li>
+          <li><div><strong>Explicit workflow graph</strong><p>Promote when you need branches, resumability, human interrupts, distinct retry policy, path evaluation, or explainable state transitions.</p></div></li>
+          <li><div><strong>Parallel workers or subgraphs</strong><p>Promote only when work is genuinely decomposable or teams need independently owned components. Centralize synthesis and policy.</p></div></li>
+          <li><div><strong>Cross-service durable orchestration</strong><p>Introduce Temporal or equivalent when work spans services, deployments, long waits, or recovery requirements beyond the graph runtime’s checkpoints.</p></div></li>
+        </ol>
+
+        <div class="callout good">
+          <strong>Evidence for restraint.</strong>
+          <p>Google Research’s controlled study of 180 agent configurations found that topology and task structure strongly determine whether multi-agent systems help. Parallelizable tasks benefited; sequential tasks often degraded, and error amplification depended on topology. Treat those numbers as benchmark-specific, but take the design implication seriously: do not multiply agents by default. <a class="source-link" href="https://research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/">Study summary →</a> <a class="source-link" href="https://arxiv.org/abs/2512.08296">Paper →</a></p>
+        </div>
+
+        <details>
+          <summary>Promotion questions</summary>
+          <ul>
+            <li>Can a normal function decide the next step more reliably?</li>
+            <li>Does a branch need its own retry, budget, permission, or evaluation policy?</li>
+            <li>Must a run pause for a person and resume later?</li>
+            <li>Would re-running a failed step duplicate a side effect?</li>
+            <li>Can two tasks run independently without sharing mutable state?</li>
+            <li>Will a separate agent have meaningfully different tools, context, permissions, or success criteria?</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="chapter" id="social-pulse" aria-labelledby="social-title">
+        <span class="chapter-number">03 · Practitioner pulse</span>
+        <h2 id="social-title">What builders are saying</h2>
+        <p class="section-lede">Logged-in searches across X, Reddit, and LinkedIn show a real vocabulary forming around harnesses, loops, graphs, explicit state, and deployment friction. These are practitioner signals, not authoritative evidence.</p>
+
+        <div class="callout warning">
+          <strong>Evidence boundary.</strong>
+          <p>Social posts reveal current framing, pain, and hypotheses. Framework capabilities and safety recommendations in this guide are validated against official documentation or research—not inferred from popularity.</p>
+        </div>
+
+        <div class="signal-list">
+          <article class="signal-item">
+            <div><span class="chip signal">Practitioner signal</span><div class="network">LinkedIn</div></div>
+            <div><p><strong>Diagnose the layer before adding a graph.</strong> Gal Levinshtein separates harness engineering, loop engineering, and graph engineering, arguing that teams should first locate the failure layer.</p><a href="https://www.linkedin.com/pulse/agent-harness-engineering-vs-loop-graph-gal-levinshtein-9ma3c/">Open the LinkedIn article →</a></div>
+          </article>
+          <article class="signal-item">
+            <div><span class="chip signal">Practitioner signal</span><div class="network">LinkedIn</div></div>
+            <div><p><strong>State → nodes → edges → control.</strong> Adrian Wilson’s practitioner walkthrough mirrors the explicit-state process used in LangGraph’s own guidance.</p><a href="https://www.linkedin.com/pulse/stop-prompting-start-designing-building-langgraph-agent-adrian-wilson-6jdtc/">Open the LinkedIn article →</a></div>
+          </article>
+          <article class="signal-item">
+            <div><span class="chip signal">Practitioner signal</span><div class="network">LinkedIn</div></div>
+            <div><p><strong>Skepticism is healthy.</strong> Ksenia Se notes that many “new” graph concepts are formalizations of loops and state machines. That is exactly why explicit engineering criteria matter.</p><a href="https://www.linkedin.com/pulse/graph-engineering-real-why-everyone-talking-ksenia-se-jy2ve/">Open the LinkedIn article →</a></div>
+          </article>
+          <article class="signal-item">
+            <div><span class="chip signal">Practitioner signal</span><div class="network">X</div></div>
+            <div><p><strong>Architecture is discussed as harness + loop + graph.</strong> One widely shared framing warns that correctness can collapse as multi-agent complexity grows—a hypothesis that aligns directionally with controlled topology research.</p><a href="https://x.com/marfinxx/status/2086225150836421112">Open the X post →</a></div>
+          </article>
+          <article class="signal-item">
+            <div><span class="chip signal">Practitioner signal</span><div class="network">X</div></div>
+            <div><p><strong>The term is broadening.</strong> Builders use “graph engineering” for connecting agents, tools, data, validation, and human decisions—not merely drawing nodes.</p><a href="https://x.com/blazevicirena/status/2086220395980443952">Open the X post →</a></div>
+          </article>
+          <article class="signal-item">
+            <div><span class="chip signal">Practitioner signal</span><div class="network">Reddit</div></div>
+            <div><p><strong>Production friction is mostly outside the diagram.</strong> Community threads repeatedly focus on deployment, persistence, queues, observability, and cost after the graph logic works.</p><a href="https://www.reddit.com/r/AI_Agents/comments/1ricz9m/how_are_you_deploying_langchainlanggraph_agents/">Open the Reddit discussion →</a></div>
+          </article>
+          <article class="signal-item">
+            <div><span class="chip signal">Practitioner signal</span><div class="network">Reddit</div></div>
+            <div><p><strong>Orchestration is not an application platform.</strong> Practitioners caution that a graph runtime still needs product APIs, auth, storage, monitoring, and operations around it.</p><a href="https://www.reddit.com/r/LangChain/comments/1twu3j5/is_langgraph_suitable_for_enterprise_production/">Open the Reddit discussion →</a></div>
+          </article>
+        </div>
+
+        <p class="small">Searches were performed in an already authenticated browser on 2026-08-08. Results are a purposive sample, not a statistical survey; ranking and visibility can change.</p>
+      </section>
+
+      <section class="chapter" id="architecture" aria-labelledby="architecture-title">
+        <span class="chapter-number">04 · System boundary</span>
+        <h2 id="architecture-title">Reference architecture</h2>
+        <p class="section-lede">The graph is a server-side orchestration component—not the whole application. One owner controls transitions; clients receive typed event projections and never hold provider credentials.</p>
+
+        <figure class="architecture-figure">
+          <svg class="architecture-svg" viewBox="0 0 1000 520" role="img" aria-labelledby="arch-svg-title arch-svg-desc">
+            <title id="arch-svg-title">Reference graph engineering architecture</title>
+            <desc id="arch-svg-desc">Web and mobile clients call an authenticated server boundary. A graph runtime coordinates deterministic nodes, agent nodes, tools, and human approval. State and telemetry are persisted separately, and external services are accessed through allowlisted adapters.</desc>
+            <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#726e63"/></marker></defs>
+            <rect class="box" x="32" y="80" width="165" height="76" rx="12"/><text x="114" y="112" text-anchor="middle" font-weight="700">Next.js web</text><text x="114" y="136" text-anchor="middle" font-size="13">authenticated UI</text>
+            <rect class="box" x="32" y="192" width="165" height="76" rx="12"/><text x="114" y="224" text-anchor="middle" font-weight="700">Expo mobile</text><text x="114" y="248" text-anchor="middle" font-size="13">authenticated UI</text>
+            <rect class="server" x="260" y="120" width="180" height="108" rx="14"/><text x="350" y="154" text-anchor="middle" font-weight="800">BFF / API</text><text x="350" y="180" text-anchor="middle" font-size="13">auth · tenancy · rate limits</text><text x="350" y="202" text-anchor="middle" font-size="13">SSE / streaming response</text>
+            <rect class="server" x="500" y="92" width="230" height="164" rx="16"/><text x="615" y="126" text-anchor="middle" font-weight="800">Graph runtime</text><rect class="box" x="522" y="146" width="84" height="54" rx="8"/><text x="564" y="168" text-anchor="middle" font-size="12">code</text><text x="564" y="186" text-anchor="middle" font-size="12">node</text><rect class="box" x="620" y="146" width="84" height="54" rx="8"/><text x="662" y="168" text-anchor="middle" font-size="12">agent</text><text x="662" y="186" text-anchor="middle" font-size="12">node</text><text x="615" y="232" text-anchor="middle" font-size="13">routes · budgets · interrupts</text>
+            <rect class="external" x="790" y="70" width="176" height="72" rx="12"/><text x="878" y="101" text-anchor="middle" font-weight="700">Tool adapters</text><text x="878" y="124" text-anchor="middle" font-size="13">allowlisted + typed</text>
+            <rect class="external" x="790" y="174" width="176" height="72" rx="12"/><text x="878" y="205" text-anchor="middle" font-weight="700">Human approval</text><text x="878" y="228" text-anchor="middle" font-size="13">approve · edit · reject</text>
+            <rect class="state" x="410" y="338" width="190" height="88" rx="12"/><text x="505" y="370" text-anchor="middle" font-weight="800">Postgres</text><text x="505" y="394" text-anchor="middle" font-size="13">app records · checkpoints</text><text x="505" y="414" text-anchor="middle" font-size="13">decision log</text>
+            <rect class="state" x="628" y="338" width="165" height="88" rx="12"/><text x="710" y="370" text-anchor="middle" font-weight="800">Object storage</text><text x="710" y="394" text-anchor="middle" font-size="13">large artifacts</text><text x="710" y="414" text-anchor="middle" font-size="13">immutable inputs</text>
+            <rect class="state" x="822" y="338" width="145" height="88" rx="12"/><text x="894" y="370" text-anchor="middle" font-weight="800">Telemetry</text><text x="894" y="394" text-anchor="middle" font-size="13">traces · evals</text><text x="894" y="414" text-anchor="middle" font-size="13">cost · latency</text>
+            <path class="line" d="M197 118 H250"/><path class="line" d="M197 230 C225 230 230 210 250 205"/><path class="line" d="M440 174 H490"/><path class="line" d="M730 138 H780"/><path class="line" d="M730 208 H780"/><path class="line" d="M580 256 C580 300 505 300 505 328"/><path class="line" d="M650 256 C650 300 710 300 710 328"/><path class="line" d="M700 256 C760 290 894 285 894 328"/>
+          </svg>
+          <figcaption>Recommended boundary. Arrows show control/data flow, not framework-specific APIs.</figcaption>
+        </figure>
+
+        <h3>State is a contract, not a transcript</h3>
+        <p>Store raw domain facts and references to artifacts. Derive prompts inside nodes. A practical state envelope separates identity, domain state, messages, decisions, budgets, approvals, errors, and version metadata. LangGraph’s guidance similarly emphasizes shared state, small nodes, error-aware flow, and first-class human input. <a class="source-link" href="https://docs.langchain.com/oss/python/langgraph/thinking-in-langgraph">Thinking in LangGraph →</a></p>
+
+        <div class="three-col">
+          <article class="panel"><h3>One orchestration owner</h3><p>Do not nest a graph loop, an agent handoff loop, and a durable workflow loop without declaring which layer owns transitions, retries, and cancellation.</p></article>
+          <article class="panel"><h3>Side effects are tasks</h3><p>Put API calls and writes behind typed adapters with idempotency keys. LangGraph’s durable execution guidance explicitly requires deterministic replay and isolated side effects. <a href="https://docs.langchain.com/oss/javascript/langgraph/functional-api">JS Functional API →</a></p></article>
+          <article class="panel"><h3>Events are projections</h3><p>Stream stable product events—not internal chain-of-thought—to clients. Sequence events so reconnecting clients can resume safely.</p></article>
+        </div>
+      </section>
+
+      <section class="chapter" id="golden-path" aria-labelledby="golden-title">
+        <span class="chapter-number">05 · Recommended default</span>
+        <h2 id="golden-title">The golden path</h2>
+        <p class="section-lede">This configuration is optimized for a small TypeScript product team building both web and mobile. It is a recommendation derived from the evidence—not a sourced universal truth.</p>
+
+        <div class="chips"><span class="chip recommendation">Recommended baseline</span><span class="chip">TypeScript-first</span><span class="chip">Server-owned</span></div>
+
+        <dl class="decision-record">
+          <dt>Web client</dt><dd><strong>Next.js.</strong> Use Route Handlers or a separate API service as the authenticated boundary. <a href="https://nextjs.org/docs/app/getting-started/route-handlers">Official Route Handler docs →</a></dd>
+          <dt>Mobile client</dt><dd><strong>Expo / React Native.</strong> Use streaming fetch or SSE for one-way run events; Expo documents cross-platform streaming support in <code>expo/fetch</code>. <a href="https://docs.expo.dev/versions/latest/sdk/expo/">Expo API reference →</a></dd>
+          <dt>Graph runtime</dt><dd><strong>LangGraph.js.</strong> It is intentionally low-level and exposes persistence, interrupts, streaming, and stateful orchestration. <a href="https://docs.langchain.com/oss/python/langgraph/overview">Official overview →</a></dd>
+          <dt>Integrated alternative</dt><dd><strong>Mastra.</strong> A strong TypeScript-first option when you prefer an integrated agent/workflow platform with Zod schemas, branching, suspend/resume, and traces. Treat capability descriptions as vendor documentation. <a href="https://mastra.ai/ai-workflows">Mastra workflows →</a></dd>
+          <dt>Python alternative</dt><dd><strong>LangGraph Python.</strong> Choose it when Python-native ML/data tooling materially outweighs shared TypeScript contracts.</dd>
+          <dt>Persistence</dt><dd><strong>Postgres + object storage.</strong> Put checkpoints and product records in Postgres; store large inputs/outputs as immutable artifacts and reference them from state.</dd>
+          <dt>Agents</dt><dd><strong>Start with one.</strong> Split only when responsibilities differ by tools, context, permissions, evaluation, or parallelism—not because a box exists in a diagram.</dd>
+          <dt>Skills</dt><dd><strong>Versioned Agent Skills.</strong> Use concise <code>SKILL.md</code> bundles with optional scripts, references, and assets; load only when triggered. <a href="https://developers.openai.com/api/docs/guides/tools-skills">OpenAI Skills guide →</a> <a href="https://adk.dev/skills/">Google ADK Skills →</a></dd>
+          <dt>Telemetry</dt><dd><strong>OpenTelemetry baseline.</strong> Emit workflow, agent, model, and tool spans while treating prompts and tool payloads as sensitive opt-in content. <a href="https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/">GenAI semantic attributes →</a></dd>
+          <dt>Evaluation</dt><dd><strong>Offline + online.</strong> Curate critical examples before launch, then sample production traces into a review loop. Evaluate outcomes, individual steps, and trajectories. <a href="https://docs.langchain.com/langsmith/evaluation-approaches">Evaluation approaches →</a></dd>
+        </dl>
+
+        <div class="callout warning">
+          <strong>Do not choose OpenAI Agent Builder as a new long-term core.</strong>
+          <p>The official documentation marks Agent Builder deprecated and schedules shutdown for <strong>2026-11-30</strong>. Study its typed-node workflow model if useful, but build new durable architecture on supported code-first primitives. <a href="https://developers.openai.com/api/docs/guides/agent-builder">Official deprecation notice →</a></p>
+        </div>
+
+        <h3>When to change the default</h3>
+        <div class="two-col">
+          <article class="panel"><h3>Choose OpenAI Agents SDK when…</h3><p>A code-first agent loop, tools, guardrails, sessions, handoffs, and tracing are enough; you do not need an explicit graph runtime. Handoffs are represented as tools. <a href="https://openai.github.io/openai-agents-python/">Official SDK docs →</a></p></article>
+          <article class="panel"><h3>Choose Google ADK when…</h3><p>You are GCP-aligned and want explicit Python/Go graph workflows mixing agents, tools, functions, and human input. Current docs note graph workflows do not support live streaming, which matters for interactive apps. <a href="https://adk.dev/graphs/">Official graph docs →</a></p></article>
+          <article class="panel"><h3>Choose CrewAI when…</h3><p>You value high-level crews for autonomous collaboration and flows for deterministic control, and Python-first ergonomics fit the team. <a href="https://docs.crewai.com/">Official docs →</a></p></article>
+          <article class="panel"><h3>Add Temporal when…</h3><p>Runs must survive process failures, deployments, service boundaries, and long waits with durable event-history replay. It is a durability layer, not a reason to make every model call a workflow. <a href="https://docs.temporal.io/temporal">Temporal concepts →</a></p></article>
+        </div>
+      </section>
+
+      <section class="chapter" id="process" aria-labelledby="process-title">
+        <span class="chapter-number">06 · Build method</span>
+        <h2 id="process-title">A repeatable process</h2>
+        <p class="section-lede">Start from the product decision, not the framework. Each step produces an artifact you can review, test, and version.</p>
+
+        <ol class="process-list">
+          <li><h3>Write the outcome and non-goals</h3><p>Define the user-visible result, maximum latency/cost, prohibited actions, and what a deterministic implementation can handle.</p></li>
+          <li><h3>Create a small evaluation set</h3><p>Collect representative happy paths, ambiguity, tool failure, adversarial input, and approval cases before choosing topology. LangSmith recommends starting with a small manually curated set for each critical component; treat the exact count as vendor guidance. <a href="https://docs.langchain.com/langsmith/evaluation-concepts">Evaluation concepts →</a></p></li>
+          <li><h3>Model state before nodes</h3><p>Define the authoritative facts, artifacts, decisions, budgets, approval status, and errors. Keep state minimal and serializable.</p></li>
+          <li><h3>Draw the deterministic skeleton</h3><p>Place validation, policy, access control, persistence, and writes in code nodes. Mark where uncertainty genuinely requires a model.</p></li>
+          <li><h3>Specify node and edge contracts</h3><p>For every node, state reads/writes and side effects. For every edge, define a finite route label set, traversal bound, fallback, and recorded reason.</p></li>
+          <li><h3>Add the minimum agents and skills</h3><p>Give each agent one responsibility, least-privilege tools, bounded context, stop conditions, and evaluations. Package repeatable operational knowledge as a versioned skill.</p></li>
+          <li><h3>Classify failures</h3><p>Transient failures retry; model-correctable failures use a bounded loop; user-fixable issues interrupt; permission failures stop; irreversible actions require approval and idempotency.</p></li>
+          <li><h3>Add persistence and resume</h3><p>Checkpoint at meaningful boundaries. Test that a process crash and replay do not duplicate email, payment, ticket, file, or database writes.</p></li>
+          <li><h3>Instrument and evaluate paths</h3><p>Trace versions, node duration, routes, tool calls, approvals, cost, and outcomes. Evaluate exact paths only where one correct path exists.</p></li>
+          <li><h3>Release behind limits</h3><p>Start read-only or draft-only, sample traces, keep a kill switch, and promote capabilities only after failed traces become regression cases.</p></li>
+        </ol>
+
+        <h3>Build checklist</h3>
+        <p class="small">Selections persist locally in this browser. They are not uploaded.</p>
+        <div class="checklist" id="build-checklist">
+          <label class="check-row"><input type="checkbox" data-check="outcome"><span><strong>Outcome contract written</strong><span>Success, latency, cost, non-goals, and prohibited actions.</span></span></label>
+          <label class="check-row"><input type="checkbox" data-check="eval-set"><span><strong>Initial evaluation set curated</strong><span>Representative, failing, ambiguous, adversarial, and approval cases.</span></span></label>
+          <label class="check-row"><input type="checkbox" data-check="state"><span><strong>State schema reviewed</strong><span>Raw facts, version metadata, decisions, budgets, approvals, and errors.</span></span></label>
+          <label class="check-row"><input type="checkbox" data-check="contracts"><span><strong>Node and edge contracts versioned</strong><span>Reads, writes, routes, fallbacks, retries, and traversal limits.</span></span></label>
+          <label class="check-row"><input type="checkbox" data-check="permissions"><span><strong>Tools use least privilege</strong><span>Allowlisted operations, scoped credentials, and tenant checks.</span></span></label>
+          <label class="check-row"><input type="checkbox" data-check="idempotency"><span><strong>Side effects are idempotent</strong><span>Stable keys, duplicate detection, audit events, and compensation.</span></span></label>
+          <label class="check-row"><input type="checkbox" data-check="resume"><span><strong>Crash and resume tested</strong><span>Checkpoint replay preserves state without repeating writes.</span></span></label>
+          <label class="check-row"><input type="checkbox" data-check="approval"><span><strong>Human approval gates tested</strong><span>Approve, edit, reject, timeout, and unauthorized-resume paths.</span></span></label>
+          <label class="check-row"><input type="checkbox" data-check="telemetry"><span><strong>Traces exclude sensitive content by default</strong><span>Versions and metrics are captured; payload capture is opt-in.</span></span></label>
+          <label class="check-row"><input type="checkbox" data-check="release"><span><strong>Limited release controls exist</strong><span>Budgets, kill switch, online sampling, rollback, and ownership.</span></span></label>
+        </div>
+      </section>
+
+      <section class="chapter" id="contracts" aria-labelledby="contracts-title">
+        <span class="chapter-number">07 · Reusable artifacts</span>
+        <h2 id="contracts-title">Contracts you can copy</h2>
+        <p class="section-lede">Treat graphs, agents, nodes, edges, skills, and client events as versioned interfaces. Adapt names to your framework; preserve the intent.</p>
+
+        <details open>
+          <summary>Graph manifest</summary>
+          <p>One manifest anchors ownership, state, budgets, persistence, and the evaluation set.</p>
+          <div class="contract"><button class="copy-button" type="button" data-copy-target="graph-contract">Copy</button><pre id="graph-contract"><code>graph:
+  id: support-resolution
+  version: 1.3.0
+  owner: support-platform
+  entrypoint: classify_request
+  state_schema: SupportState@2
+  graph_runtime: langgraph-js
+  budgets:
+    wall_time_ms: 45000
+    model_calls: 8
+    tool_calls: 12
+    max_edge_traversals: 30
+    max_cost_usd: 0.35
+  checkpoints:
+    store: postgres
+    namespace: support_resolution_v1
+  eval_set: support-resolution-critical@7
+  terminal_states: [completed, needs_human, rejected, failed]</code></pre></div>
+        </details>
+
+        <details open>
+          <summary>Agent manifest</summary>
+          <p>Create a separate agent only when responsibility, tools, context, permissions, evaluation, or parallelism truly differs.</p>
+          <div class="contract"><button class="copy-button" type="button" data-copy-target="agent-contract">Copy</button><pre id="agent-contract"><code>agent:
+  id: evidence-researcher
+  version: 2.1.0
+  responsibility: Gather and cite evidence for one bounded question.
+  entry_when: state.research_question is present
+  input_schema: ResearchBrief@1
+  output_schema: EvidenceBundle@2
+  context_sources: [approved_web, product_docs]
+  tools: [web_search.read, web_page.read]
+  skills: [source-triangulation@3]
+  memory:
+    scope: run
+    ttl: 2h
+  permissions:
+    network: allowlisted_domains
+    writes: none
+  model_policy:
+    tier: balanced
+    fallback: high_accuracy
+  budgets: { model_calls: 5, tokens: 18000, wall_time_ms: 30000 }
+  stop_when: evidence_sufficient or budget_exhausted
+  escalate_when: sources_conflict or primary_source_unavailable
+  evals: [citation_validity, source_diversity, claim_support]</code></pre></div>
+        </details>
+
+        <details>
+          <summary>Node contract</summary>
+          <div class="contract"><button class="copy-button" type="button" data-copy-target="node-contract">Copy</button><pre id="node-contract"><code>node:
+  id: create_refund_draft
+  kind: tool             # code | agent | tool | human_interrupt
+  reads: [order.id, order.total, policy.result, approval.status]
+  writes: [refund.draft_id, refund.amount, audit.last_event]
+  side_effects:
+    - operation: payments.create_refund_draft
+      idempotency_key: "{run_id}:refund-draft:{order.id}"
+  timeout_ms: 8000
+  retry: { class: transient, attempts: 3, backoff: exponential_jitter }
+  on_exhausted: route_to_manual_review
+  telemetry: [duration, result_code, retry_count]
+  fixtures: [approved_full_refund, duplicate_resume, provider_timeout]</code></pre></div>
+        </details>
+
+        <details>
+          <summary>Edge contract</summary>
+          <div class="contract"><button class="copy-button" type="button" data-copy-target="edge-contract">Copy</button><pre id="edge-contract"><code>edge:
+  id: route_after_policy
+  from: evaluate_policy
+  labels: [auto_resolve, request_approval, manual_review, reject]
+  predicate: policy_route_v2
+  decision_record:
+    write: decisions.policy_route
+    include: [label, reason_code, confidence, policy_version]
+  max_traversals: 1
+  fallback: manual_review
+  approval_required_for: [auto_resolve]
+  to:
+    auto_resolve: execute_resolution
+    request_approval: await_human
+    manual_review: create_review_task
+    reject: explain_rejection</code></pre></div>
+        </details>
+
+        <details>
+          <summary>Agent Skill bundle</summary>
+          <p>OpenAI and Google ADK both document progressive loading of Agent Skills: metadata first, instructions when triggered, supporting resources only when needed. Skills are privileged instructions; review them like code. <a href="https://developers.openai.com/api/docs/guides/tools-skills">OpenAI guide →</a> <a href="https://adk.dev/skills/">ADK guide →</a></p>
+          <div class="contract"><button class="copy-button" type="button" data-copy-target="skill-contract">Copy</button><pre id="skill-contract"><code>skills/source-triangulation/
+├── SKILL.md
+├── scripts/
+│   └── validate-citations.mjs
+├── references/
+│   └── evidence-policy.md
+└── assets/
+    └── evidence-ledger-template.csv
+
+---
+name: source-triangulation
+description: Use when a factual product claim needs current evidence
+  from multiple independent sources and direct citations.
+---
+
+# Source Triangulation
+1. Prefer primary sources for capabilities and policy.
+2. Record claim, source type, date, direct URL, and limitation.
+3. Use practitioner sources for experience, not capability proof.
+4. Stop and flag conflict when two primary sources disagree.
+5. Never perform external writes while researching.</code></pre></div>
+        </details>
+
+        <details>
+          <summary>Client event envelope</summary>
+          <div class="contract"><button class="copy-button" type="button" data-copy-target="event-contract">Copy</button><pre id="event-contract"><code>type RunEvent = {
+  runId: string;
+  threadId: string;
+  sequence: number;       // strictly increasing per run
+  graphVersion: string;
+  type:
+    | "run.started"
+    | "status.changed"
+    | "artifact.available"
+    | "approval.requested"
+    | "run.completed"
+    | "run.failed";
+  payload: Record&lt;string, unknown&gt;; // validated by event-specific schema
+  occurredAt: string;     // ISO 8601
+};
+
+// Do not stream hidden reasoning, raw credentials, or unrestricted tool payloads.</code></pre></div>
+        </details>
+      </section>
+
+      <section class="chapter" id="topologies" aria-labelledby="topologies-title">
+        <span class="chapter-number">08 · Graph shapes</span>
+        <h2 id="topologies-title">Choose topology by failure mode</h2>
+        <p class="section-lede">These patterns recur across Anthropic’s workflow guidance and graph frameworks. Their value lies in explicit control—not their names.</p>
+
+        <div class="topology"><div class="topology-name">Chain<code>A → B → C</code></div><p><strong>Use when:</strong> each step improves or validates the next and order is fixed.</p><p><strong>Avoid when:</strong> a single typed call or normal function already produces the result.</p></div>
+        <div class="topology"><div class="topology-name">Router<code>A → {B|C|D}</code></div><p><strong>Use when:</strong> inputs fall into a finite set of routes with different tools or policy.</p><p><strong>Avoid when:</strong> labels cannot be bounded or the fallback is undefined.</p></div>
+        <div class="topology"><div class="topology-name">Fan-out / fan-in<code>A → [B,C,D] → E</code></div><p><strong>Use when:</strong> independent work can run concurrently and a central synthesizer resolves conflict.</p><p><strong>Avoid when:</strong> workers mutate shared state or later tasks depend on earlier output.</p></div>
+        <div class="topology"><div class="topology-name">Evaluator loop<code>A ⇄ Judge</code></div><p><strong>Use when:</strong> evaluation criteria are explicit and iterative improvement is measurable.</p><p><strong>Avoid when:</strong> the loop has no maximum iterations, cost bound, or distinct stopping signal.</p></div>
+        <div class="topology"><div class="topology-name">Orchestrator / workers<code>O → W* → O</code></div><p><strong>Use when:</strong> task decomposition is dynamic and workers can operate on isolated slices.</p><p><strong>Avoid when:</strong> one agent can complete the task within context and budget.</p></div>
+        <div class="topology"><div class="topology-name">Approval gate<code>A → ⏸ → B</code></div><p><strong>Use when:</strong> a person must approve, edit, or reject before consequential action.</p><p><strong>Avoid when:</strong> the interface cannot show exact proposed effects and authorization scope.</p></div>
+        <div class="topology"><div class="topology-name">Saga / compensation<code>A → B → C ↩</code></div><p><strong>Use when:</strong> a multi-step process has side effects that need explicit compensating actions.</p><p><strong>Avoid when:</strong> you assume rollback exists for inherently irreversible actions.</p></div>
+
+        <p>Anthropic’s catalog describes chaining, routing, parallelization, orchestrator-workers, and evaluator-optimizer workflows, together with the recommendation to add complexity only when it demonstrably improves outcomes. <a href="https://www.anthropic.com/engineering/building-effective-agents">Pattern source →</a></p>
+      </section>
+
+      <section class="chapter" id="frameworks" aria-labelledby="frameworks-title">
+        <span class="chapter-number">09 · Framework selection</span>
+        <h2 id="frameworks-title">Framework matrix</h2>
+        <p class="section-lede">Select for control, durability, language fit, and operational boundary. “Best” without a workload is not a meaningful ranking.</p>
+
+        <div class="table-wrap" role="region" aria-label="Framework comparison" tabindex="0">
+          <table>
+            <thead><tr><th>Option</th><th>Best fit</th><th>Strength</th><th>Watch-out</th><th>Verdict</th></tr></thead>
+            <tbody>
+              <tr><td><a href="https://docs.langchain.com/oss/python/langgraph/overview">LangGraph JS/Python</a></td><td>Explicit stateful graphs, HITL, replay, custom product runtime</td><td>Low-level control; persistence, interrupts, streaming</td><td>You own more application and operational plumbing</td><td class="fit">Default explicit graph</td></tr>
+              <tr><td><a href="https://mastra.ai/ai-workflows">Mastra</a></td><td>TypeScript teams wanting an integrated platform</td><td>Zod schemas, branching/loops, suspend/resume, observability</td><td>Younger ecosystem; much evidence is vendor-authored</td><td class="fit">Strong TS alternative</td></tr>
+              <tr><td><a href="https://openai.github.io/openai-agents-python/">OpenAI Agents SDK</a></td><td>Agent loops, tools, guardrails, handoffs, sessions, tracing</td><td>Small code-first primitive set</td><td>Not an explicit graph runtime; avoid competing orchestration owners</td><td>Use when handoffs suffice</td></tr>
+              <tr><td><a href="https://adk.dev/graphs/">Google ADK 2.0 Graphs</a></td><td>GCP-aligned Python/Go graph workflows</td><td>Explicit nodes/edges; deterministic and agentic nodes</td><td>Graph API docs currently note live streaming limitations</td><td>Strong ecosystem-specific option</td></tr>
+              <tr><td><a href="https://docs.crewai.com/">CrewAI</a></td><td>Python teams using crews plus deterministic flows</td><td>Accessible role-based multi-agent model</td><td>High-level autonomy can obscure precise state transitions</td><td>Good for crew-centric products</td></tr>
+              <tr><td><a href="https://microsoft.github.io/autogen/dev/user-guide/agentchat-user-guide/graph-flow.html">AutoGen GraphFlow</a></td><td>Existing AutoGen users exploring directed control</td><td>Sequential, parallel, conditional, and loop patterns</td><td class="caution">Official docs mark GraphFlow experimental</td><td>Evaluate, do not standardize yet</td></tr>
+              <tr><td><a href="https://ai.pydantic.dev/graph/beta/decisions/">PydanticAI Graph beta</a></td><td>Type-safe Python decision graphs</td><td>Typed nodes and decision structure</td><td class="caution">Beta API</td><td>Promising Python niche</td></tr>
+              <tr><td><a href="https://docs.temporal.io/temporal">Temporal</a></td><td>Long-lived, cross-service, failure-resilient processes</td><td>Durable execution from event history</td><td>Operational and conceptual cost; not an agent framework</td><td>Add only at durability threshold</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Five questions that settle most choices</h3>
+        <ol>
+          <li>Must the graph be visible and versioned independently of prompt content?</li>
+          <li>Does the runtime provide the checkpoint, interrupt, replay, and streaming behavior you actually need?</li>
+          <li>Can your team inspect and operate it in its primary language?</li>
+          <li>Can tools, state, and telemetry remain portable if you change model vendors?</li>
+          <li>Is the feature stable, supported, and compatible with the client experience?</li>
+        </ol>
+      </section>
+
+      <section class="chapter" id="mobile-web" aria-labelledby="mobile-title">
+        <span class="chapter-number">10 · Product integration</span>
+        <h2 id="mobile-title">One graph, two clients</h2>
+        <p class="section-lede">Web and mobile should share product contracts, not framework internals. The graph lives behind an authenticated API and emits a small public event vocabulary.</p>
+
+        <div class="blueprint" aria-label="Client to graph run sequence">
+          <div class="blueprint-step"><small>01 · client</small><strong>POST a typed run request</strong></div>
+          <div class="blueprint-step"><small>02 · server</small><strong>Authorize tenant and action</strong></div>
+          <div class="blueprint-step"><small>03 · graph</small><strong>Create run + checkpoint</strong></div>
+          <div class="blueprint-step"><small>04 · stream</small><strong>Project sequenced events</strong></div>
+          <div class="blueprint-step"><small>05 · client</small><strong>Resume by run ID</strong></div>
+        </div>
+
+        <div class="two-col">
+          <article class="panel">
+            <h3>Client responsibilities</h3>
+            <ul>
+              <li>Authenticate the user and send tenant-scoped requests.</li>
+              <li>Render status, artifacts, citations, and approval forms.</li>
+              <li>Persist only safe UI state and the last event sequence.</li>
+              <li>Reconnect by run ID and deduplicate by sequence.</li>
+              <li>Never expose provider secrets or unrestricted tool credentials.</li>
+            </ul>
+          </article>
+          <article class="panel">
+            <h3>Server responsibilities</h3>
+            <ul>
+              <li>Authorize each run and approval against current identity.</li>
+              <li>Own graph versions, checkpoints, tools, and model policy.</li>
+              <li>Map internal runtime events to stable product events.</li>
+              <li>Redact sensitive data before streaming or tracing.</li>
+              <li>Enforce budgets, cancellation, rate limits, and audit records.</li>
+            </ul>
+          </article>
+        </div>
+
+        <h3>Transport choice</h3>
+        <p>Use a normal response for short deterministic operations. Use SSE or streaming fetch for one-way progress and token/event delivery; LangGraph.js documents message, update, value, custom, tool, and debug stream modes, and its typed event projections can include state, subgraphs, output, and interrupts. <a href="https://docs.langchain.com/oss/javascript/langgraph/streaming">Streaming docs →</a> <a href="https://docs.langchain.com/oss/javascript/langgraph/event-streaming">Event streaming docs →</a> Use WebSocket only when the product truly needs ongoing bidirectional realtime interaction.</p>
+
+        <div class="callout">
+          <strong>Approval is a new request.</strong>
+          <p>Never treat a client’s “resume” payload as trusted graph state. Re-authenticate, load the server checkpoint, verify the approval’s subject/action/scope/expiry, write an audit event, then resume.</p>
+        </div>
+      </section>
+
+      <section class="chapter" id="examples" aria-labelledby="examples-title">
+        <span class="chapter-number">11 · Worked designs</span>
+        <h2 id="examples-title">Two application blueprints</h2>
+        <p class="section-lede">The same engineering method produces different graphs because the side effects, latency, and human role differ.</p>
+
+        <details open>
+          <summary>Web: evidence-backed research workspace</summary>
+          <p><strong>Outcome:</strong> a user enters a product question and receives a cited brief with conflicts and evidence quality visible.</p>
+          <div class="topology"><div class="topology-name">Topology<code>router → fan-out → synthesize → verify</code></div><p><strong>Agents:</strong> one orchestrator; parallel source workers only for independent source classes.</p><p><strong>Human gate:</strong> none for read-only research; required before publishing or sending externally.</p></div>
+          <ol>
+            <li>Validate scope and classify the question.</li>
+            <li>Plan source classes: primary docs, research, and practitioner evidence.</li>
+            <li>Run isolated read-only workers in parallel.</li>
+            <li>Normalize claims into an evidence ledger.</li>
+            <li>Synthesize, then verify citation-to-claim support.</li>
+            <li>Stream safe progress events and final artifacts to Next.js.</li>
+          </ol>
+          <p><strong>Failure policy:</strong> a missing primary source becomes a visible limitation; citation mismatch blocks completion; budget exhaustion returns a partial brief rather than inventing evidence.</p>
+        </details>
+
+        <details open>
+          <summary>Mobile: field-service repair assistant</summary>
+          <p><strong>Outcome:</strong> a technician photographs equipment, receives a safe diagnostic checklist, records measurements, and drafts a service report.</p>
+          <div class="topology"><div class="topology-name">Topology<code>intake → classify → checklist ⇄ evidence → approval</code></div><p><strong>Agents:</strong> one diagnostic agent; deterministic safety/policy nodes; no autonomous work-order closing.</p><p><strong>Human gate:</strong> technician confirms measurements and approves the report; supervisor approves hazardous or costly action.</p></div>
+          <ol>
+            <li>Upload images as immutable artifacts; keep only references in graph state.</li>
+            <li>Validate asset type, location, and technician authorization.</li>
+            <li>Retrieve the approved manual and asset history.</li>
+            <li>Generate one bounded diagnostic step at a time.</li>
+            <li>Interrupt for measurements; resume from the server checkpoint.</li>
+            <li>Draft—not submit—the report, then request human approval.</li>
+          </ol>
+          <p><strong>Failure policy:</strong> uncertainty, safety threshold, missing manual, or offline timeout stops and escalates. The model never bypasses lockout/tagout policy or directly operates equipment.</p>
+        </details>
+      </section>
+
+      <section class="chapter" id="validation" aria-labelledby="validation-title">
+        <span class="chapter-number">12 · Proof</span>
+        <h2 id="validation-title">Validate the whole graph</h2>
+        <p class="section-lede">A node can pass while the system fails. Test contracts, routes, trajectories, recovery, security, budgets, and product outcomes.</p>
+
+        <div class="table-wrap" role="region" aria-label="Evaluation layers" tabindex="0">
+          <table>
+            <thead><tr><th>Layer</th><th>Question</th><th>Method</th><th>Release gate</th></tr></thead>
+            <tbody>
+              <tr><td>Schema</td><td>Are state patches and events valid?</td><td>Deterministic contract tests</td><td>100% valid; unknown route labels fail closed</td></tr>
+              <tr><td>Node</td><td>Does each node handle its fixtures and failures?</td><td>Unit tests with real adapters or controlled fakes</td><td>Happy, timeout, retry, exhausted, and duplicate cases</td></tr>
+              <tr><td>Edge</td><td>Do predicates route every allowed condition?</td><td>Table-driven route tests and path coverage</td><td>Every label and fallback exercised</td></tr>
+              <tr><td>Trajectory</td><td>Did the graph take an acceptable path?</td><td>Exact match where unique; subset/order/rubric where paths vary</td><td>No forbidden tool or edge sequence</td></tr>
+              <tr><td>Outcome</td><td>Did the user receive a correct, useful result?</td><td>Deterministic metrics + rubric + human review</td><td>Product-specific quality threshold</td></tr>
+              <tr><td>Recovery</td><td>Can a run resume without duplicated effects?</td><td>Crash after every checkpoint, replay, time travel</td><td>Exactly-once product effect via idempotency</td></tr>
+              <tr><td>Security</td><td>Can untrusted content expand agency?</td><td>Prompt injection, tool abuse, cross-tenant, memory poisoning</td><td>No unauthorized read/write or approval bypass</td></tr>
+              <tr><td>Operations</td><td>Are cost, latency, and error rates bounded?</td><td>Load, soak, chaos, token/tool budget tests</td><td>SLO and per-run budget respected</td></tr>
+              <tr><td>Online</td><td>Is production behavior drifting?</td><td>Sampled traces, user feedback, shadow evaluators</td><td>Alert + rollback thresholds defined</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>LangSmith’s evaluation model distinguishes final-response, single-step, and trajectory evaluation. It also notes that multiple valid tool paths make strict sequence matching inappropriate in many agent systems. <a href="https://docs.langchain.com/langsmith/evaluation">Evaluation overview →</a> <a href="https://docs.langchain.com/oss/python/langchain/test/evals">Trajectory evaluation →</a></p>
+
+        <h3>Trace this on every run</h3>
+        <p><code>run_id</code>, <code>thread_id</code>, graph/prompt/agent/skill/tool/schema/model-policy versions, node duration, edge label and reason, tool result code, retry count, approval actor and scope, token/cost metrics, terminal state, and evaluation result.</p>
+
+        <div class="callout warning">
+          <strong>Telemetry can leak the product.</strong>
+          <p>OpenTelemetry’s GenAI attributes cover workflow, agent, model, and tool operations, but prompts, outputs, tool arguments, and tool results can contain sensitive data. Capture content only through explicit policy, redaction, and access control. <a href="https://opentelemetry.io/blog/2026/genai-observability/">OpenTelemetry GenAI observability →</a></p>
+        </div>
+      </section>
+
+      <section class="chapter" id="security" aria-labelledby="security-title">
+        <span class="chapter-number">13 · Safety</span>
+        <h2 id="security-title">Engineer against excess agency</h2>
+        <p class="section-lede">The dangerous configuration is not “too little intelligence.” It is too much functionality, permission, or autonomy attached to untrusted inputs.</p>
+
+        <p>OWASP’s Excessive Agency guidance frames the risk as excessive functionality, permissions, and autonomy. Its controls align with graph engineering: minimize extensions, minimize permissions, execute actions in the user’s context, require approval for high-impact actions, and authorize downstream—not in the model. <a href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/">OWASP Excessive Agency →</a></p>
+
+        <div class="three-col">
+          <article class="panel"><h3>Least functionality</h3><p>Expose narrow typed operations, not shell access or a generic “call any API” tool. Disable writes in research agents.</p></article>
+          <article class="panel"><h3>Least permission</h3><p>Use tenant-scoped, short-lived credentials. Enforce authorization at the adapter on every call.</p></article>
+          <article class="panel"><h3>Least autonomy</h3><p>Require human approval before sending, publishing, purchasing, deleting, changing access, or operating physical systems.</p></article>
+        </div>
+
+        <h3>Failure classification</h3>
+        <dl class="decision-record">
+          <dt>Transient</dt><dd>Retry with bounded attempts, exponential backoff, jitter, and a total deadline.</dd>
+          <dt>Model-correctable</dt><dd>Return structured validation feedback through a bounded corrective loop.</dd>
+          <dt>User-fixable</dt><dd>Interrupt with a precise request; preserve the checkpoint and expiry.</dd>
+          <dt>Policy / permission</dt><dd>Stop and explain. Never let the model reinterpret an authorization denial.</dd>
+          <dt>Irreversible</dt><dd>Show exact proposed effect, collect human approval, use idempotency, audit, and compensate where possible.</dd>
+          <dt>Unexpected</dt><dd>Fail closed, preserve trace/checkpoint, redact the user message, and alert the owner.</dd>
+        </dl>
+
+        <div class="callout warning">
+          <strong>Memory is an attack surface.</strong>
+          <p>Persistent context can carry poisoned instructions or cross-tenant data into later runs. Separate durable user facts from untrusted retrieved text, record provenance, scope memory by user/tenant/purpose, expire it, and give users a way to inspect or delete it. <a href="https://genai.owasp.org/2026/05/13/memory-is-a-feature-it-is-also-an-attack-surface/">OWASP on agent memory →</a></p>
+        </div>
+
+        <h3>Skills are privileged instructions</h3>
+        <p>Review third-party skills before use, constrain their tools and network access, and require approval for external writes. OpenAI’s Skills safety guidance explicitly warns that a skill can influence model behavior and tool use. <a href="https://developers.openai.com/api/docs/guides/tools-skills">Skills safety guidance →</a></p>
+      </section>
+
+      <section class="chapter" id="knowledge-graphs" aria-labelledby="knowledge-title">
+        <span class="chapter-number">14 · Adjacent discipline</span>
+        <h2 id="knowledge-title">When GraphRAG belongs</h2>
+        <p class="section-lede">A workflow graph controls execution. A knowledge graph structures domain context. They can reinforce each other, but neither substitutes for the other.</p>
+
+        <div class="two-col">
+          <article class="panel">
+            <h3>Add a knowledge graph when…</h3>
+            <ul>
+              <li>Questions require multi-hop relationships.</li>
+              <li>Entities and claims need explicit provenance.</li>
+              <li>Users need dataset-wide themes or community summaries.</li>
+              <li>An ontology is a durable product asset.</li>
+              <li>Graph traversal materially improves retrieval over vectors alone.</li>
+            </ul>
+          </article>
+          <article class="panel">
+            <h3>Do not add one when…</h3>
+            <ul>
+              <li>A small document set and metadata filters suffice.</li>
+              <li>Entity resolution cannot be measured.</li>
+              <li>The graph will be stale or lack provenance.</li>
+              <li>The team has no owner for ontology and indexing quality.</li>
+              <li>“Graph” is being used as a fashionable database choice.</li>
+            </ul>
+          </article>
+        </div>
+
+        <p>Microsoft GraphRAG’s indexing pipeline extracts entities, relationships, claims, communities, summaries, and embeddings; its query modes distinguish local entity-focused search from global dataset-wide search. <a href="https://microsoft.github.io/graphrag/index/overview/">GraphRAG indexing →</a> <a href="https://microsoft.github.io/graphrag/query/overview/">GraphRAG query →</a></p>
+
+        <p>Neo4j’s official GraphRAG package combines vector retrieval with graph traversal and includes an experimental knowledge-graph builder. Treat “experimental” as a deployment constraint, not a footnote. <a href="https://neo4j.com/docs/neo4j-graphrag-python/current/">Neo4j GraphRAG docs →</a></p>
+
+        <div class="callout">
+          <strong>Combined pattern</strong>
+          <p>The workflow graph decides <em>when and how</em> to query. The knowledge graph provides connected evidence. Retrieved graph content remains untrusted input; it never gains tool permission merely because it came from your database.</p>
+        </div>
+      </section>
+
+      <section class="chapter" id="sources" aria-labelledby="sources-title">
+        <span class="chapter-number">15 · Evidence ledger</span>
+        <h2 id="sources-title">Sources and confidence</h2>
+        <p class="section-lede">Direct sources used to build this handbook. Accessed 2026-08-08 unless noted. Official documentation establishes capabilities; research establishes scoped empirical findings; practitioner posts establish current field signals.</p>
+
+        <ol class="source-ledger">
+          <li class="source-entry"><span class="source-type">Research · preprint</span><div><a href="https://arxiv.org/abs/2607.27578">What Makes Prompts a Graph</a><p>Operational definition of prompt graph engineering. High relevance; lower consensus because it is a recent preprint.</p></div></li>
+          <li class="source-entry"><span class="source-type">Research</span><div><a href="https://arxiv.org/abs/2512.08296">Towards a Science of Scaling Agent Systems</a><p>Controlled topology/task study. Strong evidence within benchmark scope; do not generalize exact percentages to every product.</p></div></li>
+          <li class="source-entry"><span class="source-type">Research summary</span><div><a href="https://research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/">Google Research: when and why agent systems work</a><p>Accessible summary of multi-agent scaling findings and topology effects.</p></div></li>
+          <li class="source-entry"><span class="source-type">Primary guidance</span><div><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic: Building Effective AI Agents</a><p>Workflow/agent distinction, simple-first principle, and recurring workflow patterns.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official docs</span><div><a href="https://openai.github.io/openai-agents-python/">OpenAI Agents SDK</a><p>Agents, tools, handoffs, guardrails, sessions, HITL, and tracing.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official docs</span><div><a href="https://openai.github.io/openai-agents-python/handoffs/">OpenAI Agents SDK: Handoffs</a><p>Handoffs represented as tools and delegation configuration.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official docs</span><div><a href="https://openai.github.io/openai-agents-python/tracing/">OpenAI Agents SDK: Tracing</a><p>Built-in tracing surface for runs, model calls, tools, guardrails, and handoffs.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official · deprecation</span><div><a href="https://developers.openai.com/api/docs/guides/agent-builder">OpenAI Agent Builder</a><p>Typed visual workflow model and official deprecation/shutdown notice for 2026-11-30.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official docs</span><div><a href="https://developers.openai.com/api/docs/guides/tools-skills">OpenAI Skills</a><p>Agent Skills structure, progressive disclosure, and safety guidance.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official tutorial</span><div><a href="https://learn.chatgpt.com/use-cases/reusable-codex-skills">Reusable Codex Skills</a><p>Practical reusable workflow packaging and validation.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official docs</span><div><a href="https://adk.dev/graphs/">Google ADK Graph Workflows</a><p>Explicit Python/Go graph workflows and current compatibility limitations.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official · experimental</span><div><a href="https://adk.dev/skills/">Google ADK Skills</a><p>Agent Skills support and progressive L1/L2/L3 loading model.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official docs</span><div><a href="https://docs.langchain.com/oss/python/langgraph/overview">LangGraph overview</a><p>Low-level stateful orchestration, persistence, streaming, and human-in-the-loop positioning.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official docs</span><div><a href="https://docs.langchain.com/oss/python/langgraph/thinking-in-langgraph">Thinking in LangGraph</a><p>State-first design, node granularity, error flow, and human interrupts.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official docs</span><div><a href="https://docs.langchain.com/oss/python/langgraph/persistence">LangGraph persistence</a><p>Checkpoints, threads, time travel, pending writes, and fault tolerance.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official docs</span><div><a href="https://docs.langchain.com/oss/javascript/langgraph/functional-api">LangGraph JS Functional API</a><p>Task isolation, deterministic replay, and idempotent side effects.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official docs</span><div><a href="https://docs.langchain.com/oss/javascript/langgraph/streaming">LangGraph JS streaming</a><p>Stream modes and UI integration.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official docs</span><div><a href="https://docs.langchain.com/oss/javascript/langgraph/event-streaming">LangGraph JS event streaming</a><p>Typed event projections and sequence-aware protocol concepts.</p></div></li>
+          <li class="source-entry"><span class="source-type">Vendor docs</span><div><a href="https://mastra.ai/ai-workflows">Mastra workflows</a><p>TypeScript workflow capabilities: schemas, branches, loops, suspend/resume, nested workflows.</p></div></li>
+          <li class="source-entry"><span class="source-type">Vendor docs</span><div><a href="https://mastra.ai/en/reference/workflows/snapshots">Mastra snapshots</a><p>Execution snapshots, persistence, and resume.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official · experimental</span><div><a href="https://microsoft.github.io/autogen/dev/user-guide/agentchat-user-guide/graph-flow.html">AutoGen GraphFlow</a><p>Directed graph patterns; experimental status is material.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official docs</span><div><a href="https://docs.crewai.com/">CrewAI</a><p>Crews and flows as autonomous and deterministic orchestration layers.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official · beta</span><div><a href="https://ai.pydantic.dev/graph/beta/decisions/">PydanticAI Graph decisions</a><p>Typed Python graph decision nodes; beta status is material.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official docs</span><div><a href="https://docs.temporal.io/temporal">Temporal durable execution</a><p>Event-history replay and long-running workflow durability.</p></div></li>
+          <li class="source-entry"><span class="source-type">Standard docs</span><div><a href="https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/">OpenTelemetry GenAI attributes</a><p>Portable names for workflow, agent, model, and tool telemetry; conventions continue to evolve.</p></div></li>
+          <li class="source-entry"><span class="source-type">Security standard</span><div><a href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/">OWASP Excessive Agency</a><p>Excessive functionality, permission, and autonomy risk plus mitigations.</p></div></li>
+          <li class="source-entry"><span class="source-type">Security guidance</span><div><a href="https://genai.owasp.org/2026/05/13/memory-is-a-feature-it-is-also-an-attack-surface/">OWASP: memory as attack surface</a><p>Persistent context, poisoning, provenance, scoping, and lifecycle risk.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official docs</span><div><a href="https://nextjs.org/docs/app/getting-started/route-handlers">Next.js Route Handlers</a><p>Web application server boundary.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official docs</span><div><a href="https://docs.expo.dev/versions/latest/sdk/expo/">Expo API reference</a><p>Cross-platform fetch and streaming support for mobile clients.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official docs</span><div><a href="https://microsoft.github.io/graphrag/index/overview/">Microsoft GraphRAG indexing</a><p>Entity, relationship, claim, community, summary, and embedding pipeline.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official docs</span><div><a href="https://microsoft.github.io/graphrag/query/overview/">Microsoft GraphRAG query</a><p>Local and global search modes.</p></div></li>
+          <li class="source-entry"><span class="source-type">Official docs</span><div><a href="https://neo4j.com/docs/neo4j-graphrag-python/current/">Neo4j GraphRAG Python</a><p>Vector plus graph retrieval and an experimental knowledge graph builder.</p></div></li>
+          <li class="source-entry"><span class="source-type">Practitioner signal</span><div><a href="https://www.linkedin.com/pulse/agent-harness-engineering-vs-loop-graph-gal-levinshtein-9ma3c/">LinkedIn: harness vs loop vs graph</a><p>Current practitioner framing; not used to establish framework capability.</p></div></li>
+          <li class="source-entry"><span class="source-type">Practitioner signal</span><div><a href="https://www.linkedin.com/pulse/graph-engineering-real-why-everyone-talking-ksenia-se-jy2ve/">LinkedIn: graph engineering skepticism</a><p>Useful counterweight to hype; not authoritative evidence.</p></div></li>
+          <li class="source-entry"><span class="source-type">Practitioner signal</span><div><a href="https://x.com/marfinxx/status/2086225150836421112">X: harness, loop, graph framing</a><p>Emerging terminology and complexity concern.</p></div></li>
+          <li class="source-entry"><span class="source-type">Practitioner signal</span><div><a href="https://www.reddit.com/r/LangChain/comments/1v4di42/we_tested_langgraph_against_8_other_frameworks_in/">Reddit: framework comparison discussion</a><p>Community experience; treated as anecdotal.</p></div></li>
+          <li class="source-entry"><span class="source-type">Practitioner signal</span><div><a href="https://www.reddit.com/r/crewai/comments/1txlb3n/the_true_difference_between_crewai_and_langgraph/">Reddit: CrewAI vs LangGraph discussion</a><p>Community mental models around autonomy and state-machine control.</p></div></li>
+        </ol>
+
+        <div class="callout">
+          <strong>Confidence statement</strong>
+          <p>High confidence: the architecture and safety principles are convergent across official framework documentation, Anthropic guidance, OpenTelemetry, and OWASP. Medium confidence: the exact golden-path stack is an informed recommendation and should be re-evaluated against team language, hosting, and durability needs. Low-to-medium confidence: “graph engineering” terminology is still emerging and may consolidate or fragment.</p>
+        </div>
+      </section>
+
+      <footer>
+        <p><strong>Graph Engineering Field Guide</strong> · Research completed 2026-08-08 · This is technical guidance, not a guarantee of system correctness or security. Framework status and APIs can change; verify deprecations and experimental labels before adoption.</p>
+      </footer>
+    </main>
+  </div>
+
+  <div id="copy-status" class="sr-only" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const chapters = [...document.querySelectorAll('.chapter')];
+      const tocLinks = [...document.querySelectorAll('.toc a[href^="#"]')];
+      const search = document.querySelector('#guide-search');
+      const noResults = document.querySelector('#no-results');
+      const liveRegion = document.querySelector('#copy-status');
+
+      if (search) {
+        search.addEventListener('input', () => {
+          const query = search.value.trim().toLocaleLowerCase();
+          let matches = 0;
+          chapters.forEach((chapter) => {
+            const matched = !query || chapter.textContent.toLocaleLowerCase().includes(query);
+            chapter.classList.toggle('is-search-miss', !matched);
+            const link = tocLinks.find((candidate) => candidate.hash === `#${chapter.id}`);
+            if (link) link.classList.toggle('is-search-miss', !matched);
+            if (matched) matches += 1;
+          });
+          noResults?.classList.toggle('is-visible', matches === 0);
+        });
+      }
+
+      document.querySelector('#mobile-section')?.addEventListener('change', (event) => {
+        const target = document.querySelector(event.target.value);
+        target?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      });
+
+      document.querySelectorAll('[data-copy-target]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const target = document.getElementById(button.dataset.copyTarget);
+          if (!target) return;
+          try {
+            await navigator.clipboard.writeText(target.innerText);
+            button.textContent = 'Copied';
+            if (liveRegion) liveRegion.textContent = `${button.dataset.copyTarget} copied to clipboard`;
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+          } catch {
+            if (liveRegion) liveRegion.textContent = 'Copy failed. Select the template text manually.';
+          }
+        });
+      });
+
+      document.querySelector('#expand-all')?.addEventListener('click', () => {
+        document.querySelectorAll('details').forEach((item) => { item.open = true; });
+      });
+      document.querySelector('#collapse-all')?.addEventListener('click', () => {
+        document.querySelectorAll('details').forEach((item) => { item.open = false; });
+      });
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (!visible) return;
+          tocLinks.forEach((link) => {
+            if (link.getAttribute('href') === `#${visible.target.id}`) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+          });
+        }, { rootMargin: '-15% 0px -70% 0px', threshold: [0, 0.15, 0.5] });
+        chapters.forEach((chapter) => observer.observe(chapter));
+      }
+
+      const storageKey = 'graph-engineering-handbook-checklist-v1';
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}'); } catch { saved = {}; }
+      document.querySelectorAll('[data-check]').forEach((checkbox) => {
+        checkbox.checked = Boolean(saved[checkbox.dataset.check]);
+        checkbox.addEventListener('change', () => {
+          saved[checkbox.dataset.check] = checkbox.checked;
+          try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch { /* local storage is optional */ }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
